@@ -1,0 +1,39 @@
+# Variables de entorno y credenciales sensibles
+.env
+.env.*
+!.env.example
+*firebase*.json
+serviceAccountKey.json
+
+# Dependencias y builds de Next.js / Node
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Entornos virtuales y caches de Python / FastAPI
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+venv/
+.venv/
+env/
+
+# Logs y archivos temporales del sistema / editores
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
