@@ -1,12 +1,29 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .routes import productos, config, upload
 
 app = FastAPI(title="API Joyería")
 
+origenes_extra = [
+    o.strip().rstrip("/")
+    for o in os.getenv("FRONTEND_ORIGINS", "").split(",")
+    if o.strip()
+]
+
+allow_origins = list(
+    dict.fromkeys(
+        [
+            "http://localhost:3000",
+            "https://joyeria-suarez.netlify.app",
+            *origenes_extra,
+        ]
+    )
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=allow_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
