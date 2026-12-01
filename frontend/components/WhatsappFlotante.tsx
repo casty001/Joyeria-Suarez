@@ -15,6 +15,7 @@ export default function WhatsappFlotante() {
     pathname?.startsWith("/login") ||
     pathname?.startsWith("/auth");
 
+    
   useEffect(() => {
     if (esVistaPrivada) return;
 
