@@ -16,6 +16,8 @@ allow_origins = list(
         [
             "http://localhost:3000",
             "https://joyeria-suarez.netlify.app",
+            "https://suarezjoyeros925.com",
+            "https://www.suarezjoyeros925.com",
             *origenes_extra,
         ]
     )
