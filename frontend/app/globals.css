@@ -1,8 +1,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 html,
 body {
   background-color: #09090b; /* equivalente a bg-zinc-950 */
   color: #f4f4f5;
+}
+
+@layer base {
+  iframe#nl-badge-frame,
+  [id^="nl-badge"],
+  [id^="nl-card"],
+  .nl-wrap,
+  .nl-badge,
+  .nl-card {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
 }
