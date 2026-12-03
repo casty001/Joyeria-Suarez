@@ -108,9 +108,6 @@ export default function FooterTienda({ config: configProp }: FooterTiendaProps) 
             {cfg.footer_copyright ||
               "© 2026 Joyería Suárez. Todos los derechos reservados."}
           </p>
-          <Link href="/login" className="hover:text-joyeria-gold transition">
-            Administración
-          </Link>
         </div>
       </div>
     </footer>

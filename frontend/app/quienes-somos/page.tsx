@@ -43,29 +43,6 @@ export default function QuienesSomosPage() {
 
   return (
     <main className="min-h-screen bg-joyeria-light text-gray-900">
-      {/* NAVBAR */}
-      <nav className="bg-joyeria-dark text-white px-6 py-4">
-        <div className="max-w-6xl mx-auto flex justify-between items-center">
-          <Link
-            href="/"
-            className="text-xs uppercase tracking-widest text-gray-300 hover:text-white transition"
-          >
-            ← Catálogo
-          </Link>
-          <Link
-            href="/"
-            className="text-2xl font-serif text-joyeria-gold tracking-widest"
-          >
-            {nombreTienda}
-          </Link>
-          <Link
-            href="/historia"
-            className="text-xs uppercase tracking-widest text-gray-300 hover:text-joyeria-gold transition"
-          >
-            Historia
-          </Link>
-        </div>
-      </nav>
 
       {/* PORTADA */}
       <section className="relative bg-joyeria-dark text-white overflow-hidden">

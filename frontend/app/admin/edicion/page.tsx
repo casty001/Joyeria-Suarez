@@ -21,7 +21,7 @@ export default function AdminEdicionPage() {
     texto: string;
   } | null>(null);
 
- useEffect(() => {
+  useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         setAutenticado(false);
@@ -87,7 +87,24 @@ export default function AdminEdicionPage() {
     setGuardando(true);
     setMensaje(null);
     try {
-      const res = await api.put("/api/config/", config);
+      const payload = {
+        ...config,
+        seccion_exclusividad_activa: Boolean(
+          config?.seccion_exclusividad_activa ?? true
+        ),
+        seccion_exclusividad_badge:
+          config?.seccion_exclusividad_badge ?? "✦ Edición limitada",
+        seccion_exclusividad_titulo:
+          config?.seccion_exclusividad_titulo ??
+          "Recuerda que todos nuestros productos son de únicas referencias, unidades exclusivas por colección.",
+        seccion_exclusividad_texto:
+          config?.seccion_exclusividad_texto ??
+          "Recuerda que todos nuestros diseños no están en nuestra página. Pregunta por más información aquí.",
+        seccion_exclusividad_cta:
+          config?.seccion_exclusividad_cta ?? "Escribir por WhatsApp",
+      };
+
+      const res = await api.put("/api/config/", payload);
       setConfig(res.data);
       setMensaje({ tipo: "ok", texto: "Cambios guardados correctamente." });
     } catch {
@@ -200,14 +217,14 @@ export default function AdminEdicionPage() {
           </div>
         </div>
 
-        {/* CUERPO DOS COLUMNAS */}
+        {/* CUERPO DOS COLUMNAS + BLOQUE INFERIOR */}
         <form
           onSubmit={handleGuardar}
-          className="bg-[#333333] px-6 md:px-12 py-8 text-white"
+          className="bg-[#333333] px-6 md:px-12 py-8 text-white space-y-10"
         >
           {mensaje && (
             <div
-              className={`mb-6 px-4 py-2.5 text-xs font-medium rounded ${
+              className={`px-4 py-2.5 text-xs font-medium rounded ${
                 mensaje.tipo === "ok"
                   ? "bg-emerald-950/80 border border-emerald-500 text-emerald-200"
                   : "bg-red-950/80 border border-red-500 text-red-200"
@@ -435,8 +452,114 @@ export default function AdminEdicionPage() {
             </div>
           </div>
 
+          {/* BLOQUE EDITABLE: EXCLUSIVIDAD Y ASESORÍA (DEBAJO DEL MAPA EN HOME) */}
+          <div className="border-t border-zinc-600/70 pt-8 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-serif text-lg font-bold text-[#e6c229]">
+                Bloque Exclusividad y Asesoría (Debajo del Mapa)
+              </h2>
+
+              <label className="flex items-center gap-2 text-xs font-medium text-gray-100 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(config.seccion_exclusividad_activa ?? true)}
+                  onChange={(e) =>
+                    setConfig({
+                      ...config,
+                      seccion_exclusividad_activa: e.target.checked,
+                    })
+                  }
+                  className="accent-[#e6c229] w-4 h-4"
+                />
+                Mostrar bloque en inicio
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block font-serif text-xs font-semibold text-gray-100 mb-1.5">
+                  Etiqueta superior
+                </label>
+                <input
+                  type="text"
+                  value={
+                    config.seccion_exclusividad_badge ?? "✦ Edición limitada"
+                  }
+                  onChange={(e) =>
+                    setConfig({
+                      ...config,
+                      seccion_exclusividad_badge: e.target.value,
+                    })
+                  }
+                  placeholder="✦ Edición limitada"
+                  className="w-full bg-white text-black font-serif font-bold text-sm px-3.5 py-2.5 outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-serif text-xs font-semibold text-gray-100 mb-1.5">
+                  Texto del botón
+                </label>
+                <input
+                  type="text"
+                  value={
+                    config.seccion_exclusividad_cta ?? "Escribir por WhatsApp"
+                  }
+                  onChange={(e) =>
+                    setConfig({
+                      ...config,
+                      seccion_exclusividad_cta: e.target.value,
+                    })
+                  }
+                  placeholder="Escribir por WhatsApp"
+                  className="w-full bg-white text-black font-serif font-bold text-sm px-3.5 py-2.5 outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-serif text-xs font-semibold text-gray-100 mb-1.5">
+                Título principal (referencias únicas)
+              </label>
+              <input
+                type="text"
+                value={
+                  config.seccion_exclusividad_titulo ??
+                  "Recuerda que todos nuestros productos son de únicas referencias, unidades exclusivas por colección."
+                }
+                onChange={(e) =>
+                  setConfig({
+                    ...config,
+                    seccion_exclusividad_titulo: e.target.value,
+                  })
+                }
+                className="w-full bg-white text-black font-serif font-bold text-sm px-3.5 py-2.5 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-serif text-xs font-semibold text-gray-100 mb-1.5">
+                Mensaje secundario (diseños fuera de la página)
+              </label>
+              <textarea
+                rows={2}
+                value={
+                  config.seccion_exclusividad_texto ??
+                  "Recuerda que todos nuestros diseños no están en nuestra página. Pregunta por más información aquí."
+                }
+                onChange={(e) =>
+                  setConfig({
+                    ...config,
+                    seccion_exclusividad_texto: e.target.value,
+                  })
+                }
+                className="w-full bg-white text-black font-serif font-bold text-sm px-3.5 py-2 outline-none resize-y"
+              />
+            </div>
+          </div>
+
           {/* BOTÓN DORADO CENTRADO */}
-          <div className="mt-10 flex justify-center">
+          <div className="pt-2 flex justify-center">
             <button
               type="submit"
               disabled={guardando}

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { apiPublica } from "@/lib/api";
 import CarritoModal from "@/components/CarritoModal";
@@ -9,35 +10,70 @@ import MapaJoyeria from "@/components/MapaJoyeria";
 import FooterTienda from "@/components/FooterTienda";
 
 const CATEGORIAS = [
-  { id: "cadenas", nombre: "Cadenas" },
-  { id: "dijes", nombre: "Dijes" },
-  { id: "anillos", nombre: "Anillos" },
+  { id: "cadenas", slug: "cadenas", nombre: "Cadenas" },
+  { id: "pulseras", slug: "pulseras", nombre: "Pulseras" },
+  { id: "dijes", slug: "dijes", nombre: "Dijes" },
+  { id: "anillos", slug: "anillos", nombre: "Anillos" },
 ];
 
 type SeccionInfo = "quienes-somos" | "nuestra-historia" | null;
 
-export default function HomePage() {
-  const [productos, setProductos] = useState<any[]>([]);
+function ContenidoHome() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const [productosMuestra, setProductosMuestra] = useState<any[]>([]);
+  const [resultadosBusqueda, setResultadosBusqueda] = useState<any[]>([]);
   const [config, setConfig] = useState<any>(null);
   const [isCarritoOpen, setIsCarritoOpen] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [seccionActiva, setSeccionActiva] = useState<SeccionInfo>(null);
   const [busqueda, setBusqueda] = useState("");
-  const [categoriaActiva, setCategoriaActiva] = useState<string | null>(null);
+  const [categoriaActiva, setCategoriaActiva] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search).get("categoria");
+    }
+    return searchParams.get("categoria");
+  });
+
+  useEffect(() => {
+    const desdeHook = searchParams.get("categoria");
+    const desdeWindow =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("categoria")
+        : null;
+    setCategoriaActiva(desdeHook || desdeWindow || null);
+  }, [pathname, searchParams]);
 
   useEffect(() => {
     apiPublica
       .get("/api/config")
       .then((res) => setConfig(res.data))
       .catch(console.error);
+
+    apiPublica
+      .get("/api/productos", { params: { limit: 50 } })
+      .then((res) => {
+        const lista = Array.isArray(res.data)
+          ? res.data
+          : res.data?.items || [];
+        setProductosMuestra(lista);
+      })
+      .catch(console.error);
   }, []);
 
   useEffect(() => {
+    const q = busqueda.trim();
+    if (!q) {
+      setResultadosBusqueda([]);
+      return;
+    }
+
     const t = setTimeout(() => {
       apiPublica
         .get("/api/productos", {
           params: {
-            search: busqueda.trim() || undefined,
+            search: q,
             categoria: categoriaActiva || undefined,
           },
         })
@@ -45,7 +81,7 @@ export default function HomePage() {
           const lista = Array.isArray(res.data)
             ? res.data
             : res.data?.items || [];
-          setProductos(lista);
+          setResultadosBusqueda(lista);
         })
         .catch(console.error);
     }, 250);
@@ -98,39 +134,16 @@ export default function HomePage() {
                 <p className="text-[11px] uppercase tracking-widest text-gray-400">
                   Categorías
                 </p>
-                <div className="flex flex-wrap gap-3 text-xs uppercase tracking-widest">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCategoriaActiva(null);
-                      setMenuAbierto(false);
-                    }}
-                    className={`cursor-pointer ${
-                      categoriaActiva === null
-                        ? "text-joyeria-gold font-semibold"
-                        : "text-gray-300"
-                    }`}
-                  >
-                    Todas
-                  </button>
+                <div className="flex flex-col space-y-3 text-xs uppercase tracking-widest">
                   {CATEGORIAS.map((cat) => (
-                    <button
-                      type="button"
+                    <Link
                       key={cat.id}
-                      onClick={() => {
-                        setCategoriaActiva((prev) =>
-                          prev === cat.nombre ? null : cat.nombre
-                        );
-                        setMenuAbierto(false);
-                      }}
-                      className={`cursor-pointer ${
-                        categoriaActiva === cat.nombre
-                          ? "text-joyeria-gold font-semibold"
-                          : "text-gray-300"
-                      }`}
+                      href={`/categoria/${cat.slug}`}
+                      onClick={() => setMenuAbierto(false)}
+                      className="text-gray-300 hover:text-joyeria-gold transition"
                     >
                       {cat.nombre}
-                    </button>
+                    </Link>
                   ))}
                 </div>
 
@@ -258,78 +271,97 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* CATÁLOGO */}
-      <section className="max-w-6xl mx-auto py-16 px-4">
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-8 text-xs uppercase tracking-widest">
-          <button
-            type="button"
-            onClick={() => setCategoriaActiva(null)}
-            className={`px-3 py-1 cursor-pointer transition ${
-              categoriaActiva === null
-                ? "text-gray-950 font-bold border-b-2 border-joyeria-gold"
-                : "text-gray-500 hover:text-gray-900"
-            }`}
-          >
-            Todas
-          </button>
-          {CATEGORIAS.map((cat) => (
-            <button
-              type="button"
-              key={cat.id}
-              onClick={() =>
-                setCategoriaActiva((prev) =>
-                  prev === cat.nombre ? null : cat.nombre
-                )
-              }
-              className={`px-3 py-1 cursor-pointer transition ${
-                categoriaActiva === cat.nombre
-                  ? "text-gray-950 font-bold border-b-2 border-joyeria-gold"
-                  : "text-gray-500 hover:text-gray-900"
-              }`}
-            >
-              {cat.nombre}
-            </button>
-          ))}
+      {/* RESULTADOS DE BÚSQUEDA (SOLO CUANDO ESCRIBEN EN EL BUSCADOR) */}
+      {busqueda.trim() && (
+        <section className="max-w-6xl mx-auto pt-14 px-4">
+          <h3 className="text-2xl font-serif text-center mb-8 text-gray-800 tracking-wider">
+            Resultados para &ldquo;{busqueda.trim()}&rdquo;
+          </h3>
+
+          {resultadosBusqueda.length === 0 ? (
+            <p className="text-gray-500 text-center">
+              No hay productos que coincidan con tu búsqueda.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+              {resultadosBusqueda.map((prod: any) => (
+                <Link
+                  href={`/producto/${prod.id}`}
+                  key={prod.id}
+                  className="group block"
+                >
+                  <div className="aspect-square bg-white flex items-center justify-center p-6 border border-gray-200 group-hover:border-joyeria-gold transition duration-300">
+                    {prod.imagenes && prod.imagenes.length > 0 ? (
+                      <img
+                        src={prod.imagenes[0]}
+                        alt={prod.nombre}
+                        className="w-full h-full object-contain group-hover:scale-105 transition duration-500"
+                      />
+                    ) : (
+                      <span className="text-gray-400 text-sm tracking-widest">
+                        SIN IMAGEN
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-center mt-4">
+                    <h4 className="text-lg font-serif text-gray-900">
+                      {prod.nombre}
+                    </h4>
+                    <p className="text-sm text-gray-500 mt-1">
+                      ${Number(prod.precio || 0).toLocaleString()}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* CATÁLOGO DESLIZABLE DE 4 CATEGORÍAS -> /categoria/[slug] */}
+      <section id="catalogo" className="max-w-6xl mx-auto py-16 px-4">
+        <div className="text-center mb-10 space-y-1">
+          <h2 className="text-3xl sm:text-4xl font-serif text-gray-900">
+            Catálogo
+          </h2>
+          <p className="text-xs text-gray-500 tracking-wide">Deslizable →</p>
         </div>
 
-        <h3 className="text-2xl font-serif text-center mb-10 text-gray-800 tracking-wider">
-          Nuestras Joyas
-        </h3>
-        {productos.length === 0 ? (
-          <p className="text-gray-500 text-center">No hay productos aún.</p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-            {productos.map((prod: any) => (
+        <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory">
+          {CATEGORIAS.map((cat) => {
+            const muestra = productosMuestra.find(
+              (p: any) =>
+                String(p.categoria || "").toLowerCase() ===
+                cat.nombre.toLowerCase()
+            );
+            const foto = muestra?.imagenes?.[0] || "";
+
+            return (
               <Link
-                href={`/producto/${prod.id}`}
-                key={prod.id}
-                className="group block"
+                key={cat.id}
+                href={`/categoria/${cat.slug}`}
+                className="group shrink-0 w-64 sm:w-72 snap-start block"
               >
-                <div className="aspect-square bg-white flex items-center justify-center p-6 border border-gray-200 group-hover:border-joyeria-gold transition duration-300">
-                  {prod.imagenes && prod.imagenes.length > 0 ? (
+                <div className="aspect-[4/5] bg-stone-100 border border-gray-200 group-hover:border-joyeria-gold transition flex items-center justify-center p-6 overflow-hidden">
+                  {foto ? (
                     <img
-                      src={prod.imagenes[0]}
-                      alt={prod.nombre}
+                      src={foto}
+                      alt={cat.nombre}
                       className="w-full h-full object-contain group-hover:scale-105 transition duration-500"
                     />
                   ) : (
-                    <span className="text-gray-400 text-sm tracking-widest">
-                      SIN IMAGEN
+                    <span className="text-xs uppercase tracking-widest text-gray-400">
+                      [Foto {cat.nombre}]
                     </span>
                   )}
                 </div>
-                <div className="text-center mt-4">
-                  <h4 className="text-lg font-serif text-gray-900">
-                    {prod.nombre}
-                  </h4>
-                  <p className="text-sm text-gray-500 mt-1">
-                    ${Number(prod.precio || 0).toLocaleString()}
-                  </p>
-                </div>
+                <p className="mt-3 text-xl font-serif text-gray-900 group-hover:text-joyeria-gold transition">
+                  {cat.nombre}
+                </p>
               </Link>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </section>
 
       <MapaJoyeria
@@ -339,6 +371,56 @@ export default function HomePage() {
           "Carrera 23 # 25-40, Centro, Manizales, Caldas, Colombia"
         }
       />
+
+      {/* CIERRE EDITORIAL DE EXCLUSIVIDAD Y ASESORÍA (DEBAJO DEL MAPA) */}
+      {(config?.seccion_exclusividad_activa ?? true) && (
+        <section
+          aria-label="Referencias exclusivas y asesoría"
+          className="max-w-4xl mx-auto px-6 pt-6 pb-4"
+        >
+          <div className="rounded-2xl bg-joyeria-dark text-white border border-joyeria-gold/25 px-6 py-8 sm:px-10 sm:py-10 text-center shadow-lg space-y-4">
+            <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.22em] text-joyeria-gold">
+              <span>
+                {config?.seccion_exclusividad_badge || "✦ Edición limitada"}
+              </span>
+            </span>
+
+            <h3 className="text-lg sm:text-xl font-serif text-white max-w-2xl mx-auto leading-snug">
+              {config?.seccion_exclusividad_titulo ||
+                "Recuerda que todos nuestros productos son de únicas referencias, unidades exclusivas por colección."}
+            </h3>
+
+            <p className="text-xs sm:text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
+              {config?.seccion_exclusividad_texto ||
+                "Recuerda que todos nuestros diseños no están en nuestra página. Pregunta por más información aquí."}
+            </p>
+
+            <div className="pt-2">
+              <a
+                href={`https://wa.me/${
+                  String(config?.whatsapp_numero || "573000000000").replace(
+                    /\D/g,
+                    ""
+                  ) || "573000000000"
+                }?text=${encodeURIComponent(
+                  `Hola ${
+                    config?.banner_titulo || "Suárez Joyeros 925"
+                  }, vi la página y quisiera consultar más diseños y referencias disponibles.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-joyeria-gold hover:bg-amber-400 text-black text-xs sm:text-sm font-semibold tracking-wide transition cursor-pointer"
+              >
+                <span>
+                  {config?.seccion_exclusividad_cta || "Escribir por WhatsApp"}
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+
       <FooterTienda config={config} />
       <CarritoModal
         isOpen={isCarritoOpen}
@@ -346,5 +428,19 @@ export default function HomePage() {
         whatsappNumero={config?.whatsapp_numero || "573000000000"}
       />
     </main>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-10 text-center bg-joyeria-dark text-white min-h-screen">
+          Cargando Joyería...
+        </div>
+      }
+    >
+      <ContenidoHome />
+    </Suspense>
   );
 }

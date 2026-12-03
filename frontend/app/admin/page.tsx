@@ -386,7 +386,7 @@ export default function AdminPage() {
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4">
           <div>
             <h1 className="text-2xl font-serif text-amber-400">
-              Panel Administrador — Joyería Suárez
+              Panel Administrador — Suarez Joyeros
             </h1>
             <p className="text-xs text-zinc-400">
               Catálogo, estados de piezas y banner
@@ -583,7 +583,7 @@ export default function AdminPage() {
 
             <div className="space-y-3">
               <label className="block text-xs text-zinc-300">
-                Imágenes (Cloudinary)
+                Imágenes
               </label>
               <input
                 type="file"

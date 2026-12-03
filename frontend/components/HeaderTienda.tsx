@@ -55,12 +55,12 @@ export default function HeaderTienda() {
             {config.logo_titulo_url ? (
               <img
                 src={config.logo_titulo_url}
-                alt={config.banner_titulo || "Joyería Suárez"}
+                alt={config.banner_titulo}
                 className="h-20 md:h-28 w-auto object-contain"
               />
             ) : (
               <span className="font-serif italic text-3xl md:text-5xl text-joyeria-gold tracking-wider">
-                {config.banner_titulo || "Joyería Suárez"}
+                {config.banner_titulo}
               </span>
             )}
           </Link>
@@ -79,25 +79,17 @@ export default function HeaderTienda() {
             )}
           </button>
         </div>
-
-        {/* Sub-barra de navegación igual en toda la tienda */}
+{/* Sub-barra de navegación centrada en toda la tienda */}
         <div className="border-t border-white/10 bg-black/25 px-6 py-2.5">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-[11px] sm:text-xs uppercase tracking-[0.2em] text-gray-300">
-            <div className="flex items-center gap-5 sm:gap-8">
-              <Link href="/?categoria=Cadenas" className="hover:text-joyeria-gold transition">
-                Cadenas
-              </Link>
-              <Link href="/?categoria=Pulseras" className="hover:text-joyeria-gold transition">
-                Pulseras
-              </Link>
-              <Link href="/?categoria=Dijes" className="hover:text-joyeria-gold transition">
-                Dijes
-              </Link>
-              <Link href="/?categoria=Anillos" className="hover:text-joyeria-gold transition">
-                Anillos
-              </Link>
-            </div>
-          </div>
+          <nav
+            aria-label="Categorías principales"
+            className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-[11px] sm:text-xs uppercase tracking-[0.2em] text-gray-300"
+          >
+            <Link href="/categoria/cadenas">CADENAS</Link>
+<Link href="/categoria/pulseras">PULSERAS</Link>
+<Link href="/categoria/dijes">DIJES</Link>
+<Link href="/categoria/anillos">ANILLOS</Link>
+          </nav>
         </div>
       </header>
 
@@ -112,7 +104,7 @@ export default function HeaderTienda() {
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <span className="font-serif italic text-xl text-joyeria-gold">
-                  {config.banner_titulo || "Joyería Suárez"}
+                  {config.banner_titulo}
                 </span>
                 <button
                   type="button"

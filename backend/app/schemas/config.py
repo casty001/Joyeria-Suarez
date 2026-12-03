@@ -101,6 +101,18 @@ class ConfiguracionBase(BaseModel):
     quienes_somos: QuienesSomosConfig = Field(default_factory=QuienesSomosConfig)
     historia: HistoriaConfig = Field(default_factory=HistoriaConfig)
     seccion_imagen_url: Optional[str] = None
+    seccion_exclusividad_activa: bool = True
+    seccion_exclusividad_badge: str = "✦ Edición limitada"
+    seccion_exclusividad_titulo: str = (
+        "Recuerda que todos nuestros productos son de únicas referencias, "
+        "unidades exclusivas por colección."
+    )
+    seccion_exclusividad_texto: str = (
+        "Recuerda que todos nuestros diseños no están en nuestra página. "
+        "Pregunta por más información aquí."
+    )
+    seccion_exclusividad_cta: str = "Escribir por WhatsApp"
+
 
 class ConfiguracionUpdate(BaseModel):
     banner_titulo: Optional[str] = None
@@ -118,3 +130,16 @@ class ConfiguracionUpdate(BaseModel):
     quienes_somos: Optional[QuienesSomosConfig] = None
     historia: Optional[HistoriaConfig] = None
     seccion_imagen_url: Optional[str] = None
+    seccion_exclusividad_activa: Optional[bool] = None
+    seccion_exclusividad_badge: Optional[str] = None
+    seccion_exclusividad_titulo: Optional[str] = None
+    seccion_exclusividad_texto: Optional[str] = None
+    seccion_exclusividad_cta: Optional[str] = None
+    pulseras_placa_subcategoria_label: str = "Pulseras con placa"
+    pulseras_personalizar_label: str = "Texto para personalizar (grabado en placa)"
+    pulseras_personalizar_placeholder: str = "Ej: Valentina · 14/02/2026 o inicial..."
+    pulseras_personalizar_ayuda: str = (
+        "Escribe el nombre, fecha o frase y al elegir una pieza se enviará "
+        "en tu mensaje de WhatsApp."
+    )
+    pulseras_personalizar_cta: str = "Pedir personalizada por WhatsApp"

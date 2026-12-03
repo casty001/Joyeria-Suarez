@@ -1,7 +1,7 @@
 import os
-from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .routes import productos, config, upload
+from fastapi import FastAPI, Response
 
 app = FastAPI(title="API Joyería")
 
@@ -39,3 +39,7 @@ app.include_router(config.router)
 @app.get("/")
 def read_root():
     return {"mensaje": "¡Backend de joyería funcionando!"}
+
+@app.head("/")
+def root_head():
+    return Response(status_code=200)

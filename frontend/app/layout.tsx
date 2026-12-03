@@ -4,7 +4,7 @@ import HeaderTienda from "@/components/HeaderTienda";
 import WhatsappFlotante from "@/components/WhatsappFlotante";
 
 export const metadata: Metadata = {
-  title: "Joyería Suarez",
+  title: "Suarez Joyeros",
   description: "Elegancia atemporal en cada pieza",
 };
 
