@@ -130,8 +130,8 @@ export default function ProductoDetallePage() {
   const numeroLimpio = whatsapp.replace(/\D/g, "") || "573000000000";
   const textoWhatsApp = encodeURIComponent(
     `Hola ${nombreTienda}, me interesa la pieza "${producto.nombre}" ($${Number(
-      producto.precio || 0
-    ).toLocaleString()}). ¿Sigue disponible?`
+      producto.precio || 0,
+    ).toLocaleString()}). ¿Sigue disponible?`,
   );
 
   return (
@@ -239,15 +239,36 @@ export default function ProductoDetallePage() {
           {/* COLUMNA DERECHA: INFORMACIÓN, POLÍTICA Y BOTONES */}
           <div className="space-y-5">
             <div>
-              <h1 className="text-3xl font-normal text-gray-900">
+              <h1 className="text-4xl font-serif text-gray-900 leading-tight">
                 {producto.nombre}
               </h1>
               <p className="text-lg font-medium text-gray-800 mt-1">
                 ${Number(producto.precio || 0).toLocaleString()}
-                <span className="text-xs uppercase tracking-wider text-gray-500 ml-3">
-                  {producto.categoria} · {producto.material}
-                  {producto.peso_gramos ? ` · ${producto.peso_gramos}g` : ""}
-                </span>
+              </p>
+              <p className="text-xs uppercase tracking-wider text-gray-500 mt-1">
+                {producto.categoria} · {producto.material}
+                {producto.peso_gramos ? ` · ${producto.peso_gramos}g` : ""}
+              </p>
+
+              {/* NUEVA LÍNEA PARA MOSTRAR EL STOCK */}
+              <p className="text-sm text-gray-700 mt-2">
+                <div className="text-xs text-gray-500 mt-2">
+                  <span className="uppercase tracking-widest block mb-1">
+                    Stock
+                  </span>
+                  <span
+                    className={
+                      producto.stock > 0
+                        ? "text-green-600 font-bold text-sm"
+                        : "text-red-500 font-bold text-sm"
+                    }
+                  >
+                    {producto.stock}{" "}
+                    {producto.stock === 1
+                      ? "unidad disponible"
+                      : "unidades disponibles"}
+                  </span>
+                </div>
               </p>
             </div>
 
@@ -276,17 +297,17 @@ export default function ProductoDetallePage() {
             )}
 
             {/* BOTONES: COMPRA DIRECTA Y AGREGAR AL CARRITO */}
-            <div className="pt-3 flex flex-wrap items-center gap-3">
+            <div className="pt-6 flex flex-col sm:flex-row gap-3">
               {estaDisponible ? (
                 <>
                   <a
                     href={`https://wa.me/${numeroLimpio}?text=${textoWhatsApp}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-between gap-6 px-7 py-2.5 rounded-full bg-[#16e037] hover:bg-[#12c830] text-black font-medium text-sm transition shadow-sm"
+                    className="flex-1 inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-full bg-black hover:bg-gray-800 text-white font-medium text-sm transition duration-300 shadow-md"
                   >
-                    <span>Comprar</span>
-                    <span className="w-6 h-6 rounded-full bg-black text-[#16e037] flex items-center justify-center text-xs font-bold">
+                    Comprar por WhatsApp
+                    <span className="w-6 h-6 rounded-full bg-[#25D366] text-black flex items-center justify-center text-xs font-bold">
                       W
                     </span>
                   </a>
@@ -302,18 +323,18 @@ export default function ProductoDetallePage() {
                           imagen: imagenes[0] || "",
                           descripcion_corta: producto.descripcion_corta || "",
                         },
-                        1
+                        1,
                       );
                       setIsCarritoOpen(true);
                     }}
-                    className="px-6 py-2.5 rounded-full border border-black bg-white hover:bg-joyeria-dark hover:text-white text-black font-medium text-sm transition cursor-pointer"
+                    className="flex-1 px-6 py-3.5 rounded-full border border-gray-300 bg-white hover:border-black hover:text-black text-gray-600 font-medium text-sm transition duration-300 cursor-pointer"
                   >
                     Agregar al carrito
                   </button>
                 </>
               ) : (
-                <span className="inline-block px-6 py-2.5 rounded-full bg-gray-200 text-gray-500 text-xs uppercase tracking-widest">
-                  No disponible ({producto.estado})
+                <span className="w-full text-center inline-block px-6 py-3.5 rounded-full bg-gray-100 text-gray-400 text-xs uppercase tracking-widest">
+                  Agotado
                 </span>
               )}
             </div>

@@ -18,6 +18,8 @@ interface ProductoItem {
   material: string;
   peso_gramos?: number | null;
   categoria: string;
+    subcategoria: string; // <-- AGREGA ESTO
+
   stock: number;
   estado: EstadoJoyeria;
   imagenes: string[];
@@ -35,6 +37,8 @@ interface ProductoForm {
   material: string;
   peso_gramos: string;
   categoria: string;
+    subcategoria: string; // <-- DEBE IR AQUÍ
+
   stock: string;
   estado: EstadoJoyeria;
   imagenes: string[];
@@ -51,6 +55,7 @@ const FORM_INICIAL: ProductoForm = {
   material: "Oro 18k",
   peso_gramos: "",
   categoria: "Cadenas",
+  subcategoria: "", 
   stock: "1",
   estado: "disponible",
   imagenes: [],
@@ -233,6 +238,8 @@ export default function AdminPage() {
         material: form.material.trim(),
         peso_gramos: form.peso_gramos ? Number(form.peso_gramos) : null,
         categoria: form.categoria.trim(),
+          subcategoria: form.subcategoria.trim() || null, // <-- AGREGA ESTO
+
         stock: Number(form.stock),
         estado: form.estado,
         imagenes: form.imagenes,
@@ -279,6 +286,8 @@ export default function AdminPage() {
         peso_gramos:
           detalle.peso_gramos != null ? String(detalle.peso_gramos) : "",
         categoria: detalle.categoria || "Cadenas",
+          subcategoria: detalle.subcategoria || "", // <-- AGREGA ESTO
+
         stock: String(detalle.stock ?? 1),
         estado: detalle.estado || "disponible",
         imagenes: detalle.imagenes || [],
@@ -457,7 +466,7 @@ export default function AdminPage() {
                   className={INPUT_CLASS}
                 />
               </div>
-              <div>
+                            <div>
                 <label className="block text-xs text-zinc-300 mb-1">
                   Categoría *
                 </label>
@@ -468,9 +477,25 @@ export default function AdminPage() {
                   className={INPUT_CLASS}
                 >
                   <option value="Cadenas">Cadenas</option>
+                  <option value="Pulseras">Pulseras</option>
                   <option value="Dijes">Dijes</option>
-                  <option value="Anillos">Anillos</option>
+                  <option value="Aderezos">Aderezos</option>
                 </select>
+              </div>
+              {/* AGREGA ESTO DEBAJO DE LA CATEGORÍA */}
+              {/* ESTE ES EL NUEVO CAMPO QUE DEBES TENER */}
+              <div>
+                <label className="block text-xs text-zinc-300 mb-1">
+                  Subcategoría (Opcional)
+                </label>
+                <input
+                  type="text"
+                  name="subcategoria"
+                  value={form.subcategoria || ""}
+                  onChange={handleChange}
+                  placeholder="Subcategoria"
+                  className={INPUT_CLASS}
+                />
               </div>
               <div>
                 <label className="block text-xs text-zinc-300 mb-1">

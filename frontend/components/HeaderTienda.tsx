@@ -88,7 +88,7 @@ export default function HeaderTienda() {
             <Link href="/categoria/cadenas">CADENAS</Link>
 <Link href="/categoria/pulseras">PULSERAS</Link>
 <Link href="/categoria/dijes">DIJES</Link>
-<Link href="/categoria/anillos">ANILLOS</Link>
+<Link href="/categoria/aderezos">ADEREZOS</Link>
           </nav>
         </div>
       </header>

@@ -9,7 +9,8 @@ class ProductoBase(BaseModel):
     precio: float
     material: str
     peso_gramos: Optional[float] = None
-    categoria: str
+    categoria: str    
+    subcategoria: Optional[str] = None  # <-- AGREGAR ESTO
     stock: int = 1
     estado: str = "disponible"
     imagenes: List[str] = []
@@ -30,6 +31,7 @@ class ProductoUpdate(BaseModel):
     material: Optional[str] = None
     peso_gramos: Optional[float] = None
     categoria: Optional[str] = None
+    subcategoria: Optional[str] = None
     stock: Optional[int] = None
     estado: Optional[str] = None
     imagenes: Optional[List[str]] = None

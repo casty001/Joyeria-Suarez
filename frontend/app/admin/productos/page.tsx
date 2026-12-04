@@ -19,6 +19,8 @@ interface ProductoItem {
   material: string;
   peso_gramos?: number | null;
   categoria: string;
+    subcategoria: string; // <-- AGREGA ESTO
+
   stock: number;
   estado: EstadoJoyeria;
   imagenes: string[];
@@ -203,6 +205,8 @@ export default function AdminCatalogoProductosPage() {
             ? Number(editando.peso_gramos)
             : null,
         categoria: editando.categoria,
+          subcategoria: editando.subcategoria || null, // <-- AGREGA ESTO
+
         stock: Number(editando.stock),
         estado: editando.estado,
         imagenes: editando.imagenes.slice(0, 4),
@@ -286,8 +290,9 @@ export default function AdminCatalogoProductosPage() {
             >
               <option value="TODAS">Todas las categorías</option>
               <option value="Cadenas">Cadenas</option>
+              <option value="Pulseras">Pulseras</option>
               <option value="Dijes">Dijes</option>
-              <option value="Anillos">Anillos</option>
+              <option value="Aderezos">Aderezos</option>
             </select>
 
             <select
@@ -430,8 +435,8 @@ export default function AdminCatalogoProductosPage() {
           {productosFiltrados.length > 0 && (
             <div className="border-t border-zinc-800 px-4 py-3 flex flex-wrap items-center justify-between gap-4 text-xs text-zinc-400">
               <span>
-                Mostrando <strong className="text-zinc-200">{inicio + 1}</strong>{" "}
-                –{" "}
+                Mostrando{" "}
+                <strong className="text-zinc-200">{inicio + 1}</strong> –{" "}
                 <strong className="text-zinc-200">
                   {Math.min(inicio + porPagina, productosFiltrados.length)}
                 </strong>{" "}
@@ -515,9 +520,25 @@ export default function AdminCatalogoProductosPage() {
                       className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-sm"
                     >
                       <option value="Cadenas">Cadenas</option>
+                      <option value="Pulseras">Pulseras</option>
                       <option value="Dijes">Dijes</option>
-                      <option value="Anillos">Anillos</option>
+                      <option value="Aderezos">Aderezos</option>
                     </select>
+                  </div>
+
+                  {/* AGREGA ESTO DEBAJO DE CATEGORÍA */}
+                  <div>
+                    <label className="block text-xs text-zinc-400 mb-1">
+                      Subcategoría
+                    </label>
+                    <input
+                      type="text"
+                      value={editando.subcategoria || ""}
+                      onChange={(e) =>
+                        setEditando({ ...editando, subcategoria: e.target.value })
+                      }
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-sm"
+                    />
                   </div>
                   <div>
                     <label className="block text-xs text-zinc-400 mb-1">

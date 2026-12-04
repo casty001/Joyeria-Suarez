@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Search } from "lucide-react";
@@ -12,15 +12,8 @@ const MAPA_SLUGS: Record<string, { titulo: string; slug: string }> = {
   cadenas: { titulo: "Cadenas", slug: "cadenas" },
   pulseras: { titulo: "Pulseras", slug: "pulseras" },
   dijes: { titulo: "Dijes", slug: "dijes" },
-  anillos: { titulo: "Anillos", slug: "anillos" },
+  aderezos: { titulo: "Aderezos", slug: "aderezos" },
 };
-
-const CATEGORIAS_NAV = [
-  { slug: "cadenas", nombre: "Cadenas" },
-  { slug: "pulseras", nombre: "Pulseras" },
-  { slug: "dijes", nombre: "Dijes" },
-  { slug: "anillos", nombre: "Anillos" },
-];
 
 export default function CategoriaPage() {
   const params = useParams<{ slug: string }>();
@@ -38,6 +31,9 @@ export default function CategoriaPage() {
   const [busqueda, setBusqueda] = useState("");
   const [cargando, setCargando] = useState(true);
   const [isCarritoOpen, setIsCarritoOpen] = useState(false);
+  
+  // NUEVO: Estado para la subcategoría seleccionada
+  const [subcategoriaSeleccionada, setSubcategoriaSeleccionada] = useState("TODAS");
 
   useEffect(() => {
     apiPublica
@@ -69,6 +65,22 @@ export default function CategoriaPage() {
     return () => clearTimeout(t);
   }, [infoCategoria.titulo, busqueda]);
 
+  // NUEVO: Filtramos los productos por la subcategoría elegida
+  const productosAMostrar = useMemo(() => {
+    if (subcategoriaSeleccionada === "TODAS") return productos;
+    return productos.filter(
+      (p) => p.subcategoria === subcategoriaSeleccionada
+    );
+  }, [productos, subcategoriaSeleccionada]);
+
+  // NUEVO: Sacamos la lista única de subcategorías que existen en esta categoría
+  const subcategoriasDisponibles = useMemo(() => {
+    const subs = productos
+      .map((p) => p.subcategoria)
+      .filter((s) => s && s.trim() !== "");
+    return Array.from(new Set(subs)).sort();
+  }, [productos]);
+
   return (
     <main className="min-h-screen bg-white text-gray-900">
       <section className="max-w-6xl mx-auto py-12 px-4 sm:px-6 space-y-10">
@@ -92,6 +104,24 @@ export default function CategoriaPage() {
               />
             </div>
           </div>
+
+          {/* NUEVO: Selector de Subcategoría (Solo si hay subcategorías guardadas) */}
+          {subcategoriasDisponibles.length > 0 && (
+            <div className="max-w-md mx-auto flex justify-center gap-2">
+              <select
+                value={subcategoriaSeleccionada}
+                onChange={(e) => setSubcategoriaSeleccionada(e.target.value)}
+                className="bg-stone-50 border border-gray-200 p-2.5 text-xs uppercase tracking-wider text-gray-700 outline-none focus:border-joyeria-gold w-full"
+              >
+                <option value="TODAS">Todas las {infoCategoria.titulo.toLowerCase()}</option>
+                {subcategoriasDisponibles.map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         {/* Cuadrícula de piezas de la categoría */}
@@ -99,11 +129,10 @@ export default function CategoriaPage() {
           <p className="text-center text-xs uppercase tracking-widest text-gray-400 py-12">
             Cargando {infoCategoria.titulo.toLowerCase()}...
           </p>
-        ) : productos.length === 0 ? (
+        ) : productosAMostrar.length === 0 ? ( // <-- Cambiado a productosAMostrar
           <div className="text-center py-12 space-y-3">
             <p className="text-sm text-gray-500">
-              No hay piezas disponibles en {infoCategoria.titulo} por el
-              momento.
+              No hay piezas disponibles en {infoCategoria.titulo} con esos filtros.
             </p>
             <Link
               href="/"
@@ -114,7 +143,7 @@ export default function CategoriaPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-            {productos.map((prod: any) => (
+            {productosAMostrar.map((prod: any) => ( // <-- Cambiado a productosAMostrar
               <Link
                 href={`/producto/${prod.id}`}
                 key={prod.id}
